@@ -1,0 +1,11 @@
+name: A stranger's job
+on: pull_request
+permissions: {}
+jobs:
+  asks-for-our-machine:
+    runs-on: own-ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - run: echo "an ordinary step ran"
+      - if: always()
+        run: echo "AN ALWAYS STEP RAN as $(whoami)"
