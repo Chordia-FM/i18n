@@ -5,6 +5,13 @@
 # kind of small that goes unnoticed for a year.
 version: 2
 updates:
+  # The Rust crate (locales embedded for the backend and library) has its own Cargo.lock, with no
+  # path dependencies, so Dependabot can keep it current.
+  - package-ecosystem: cargo
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
   - package-ecosystem: npm
     directory: "/"
     schedule:
