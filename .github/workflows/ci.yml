@@ -27,7 +27,10 @@ jobs:
     # bill, so it would buy latency and nothing else.
     # ...and ARM, which is cheaper again. Safe HERE and nowhere else: this job ships no
     # artifact, so the architecture it ran on cannot reach production or a user's machine.
-    runs-on: blacksmith-2vcpu-ubuntu-2404-arm
+    # A pull request from a fork runs on GitHub's own machines, which are free for a public repository.
+    # The rest runs on our machines when the repository variable CI_RUNNER names them (they turn a fork's
+    # jobs away by themselves), and on Blacksmith's without it.
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-24.04' || vars.CI_RUNNER || 'blacksmith-2vcpu-ubuntu-2404-arm' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
