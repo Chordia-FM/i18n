@@ -98,3 +98,5 @@ One-time setup in the Crowdin project itself, none of which the CLI can do:
 ## License
 
 AGPL-3.0-or-later. See [LICENSE](LICENSE).
+
+<!-- a test of where checks run -->
