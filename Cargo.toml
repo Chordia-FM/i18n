@@ -12,7 +12,7 @@ serde_json = "1"
 include_dir = "0.7"
 # Correct CLDR plural categories per locale (focused ICU4X component, compiled data baked in).
 icu_plurals = { version = "1", features = ["compiled_data"] }
-icu_locid = "1"
+icu_locid = "2"
 
 [lib]
 name = "chordia_i18n"
