@@ -316,11 +316,11 @@ fn select_plural_arm(body: &str, locale: &str, n: i64) -> String {
 
 /// CLDR cardinal plural category for `n` in `locale` (via ICU4X), e.g. `"one"`/`"other"`.
 fn plural_category(locale: &str, n: i64) -> &'static str {
-    use icu_plurals::{PluralCategory, PluralRuleType, PluralRules};
-    let loc: icu_locid::Locale = locale.parse().unwrap_or(icu_locid::Locale::UND);
-    let rules = PluralRules::try_new(&loc.into(), PluralRuleType::Cardinal).or_else(|_| {
-        PluralRules::try_new(&icu_locid::Locale::UND.into(), PluralRuleType::Cardinal)
-    });
+    use icu_locale_core::Locale;
+    use icu_plurals::{PluralCategory, PluralRules};
+    let loc: Locale = locale.parse().unwrap_or(Locale::UNKNOWN);
+    let rules = PluralRules::try_new_cardinal((&loc).into())
+        .or_else(|_| PluralRules::try_new_cardinal((&Locale::UNKNOWN).into()));
     let Ok(rules) = rules else { return "other" };
     match rules.category_for(n) {
         PluralCategory::Zero => "zero",
