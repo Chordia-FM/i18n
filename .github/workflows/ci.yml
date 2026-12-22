@@ -13,6 +13,10 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # Everything once a week, whatever changed, for what slipped between the parts `changes` knows.
+  schedule:
+    - cron: "10 7 * * 1"
+  # Everything, by hand.
   workflow_dispatch: {}
 
 # Least privilege for the default GITHUB_TOKEN. Jobs that need to write something declare it
@@ -21,7 +25,73 @@ permissions:
   contents: read
 
 jobs:
+  # Which parts of the repository changed, so each job below runs only when its own part did.
+  #
+  # A pull request is compared with the commit it branched from. A push to main is compared with the
+  # newest commit of main whose push run passed, not only with the commit before it: a commit whose
+  # run failed or was cancelled is then checked again by the next one instead of slipping through
+  # behind it, as the deploys go by the newest commit's run. A change to this workflow or to a file
+  # not named below runs everything. So does the weekly run and a run started by hand.
+  changes:
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-24.04' || vars.CI_RUNNER || 'blacksmith-2vcpu-ubuntu-2404' }}
+    permissions:
+      contents: read
+      actions: read # this workflow's earlier runs
+    outputs:
+      catalogs: ${{ steps.parts.outputs.catalogs }}
+    steps:
+      # Every commit and folder but no file's contents: all that `git diff --name-only` reads.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: .github
+      - id: parts
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          TIP: ${{ github.event.pull_request.head.sha || github.sha }}
+          BRANCH: ${{ github.head_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          declare -A run=([catalogs]=false)
+          everything() {
+            echo "Everything runs: $1"
+            for p in "${!run[@]}"; do echo "$p=true"; done >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+          case "$EVENT" in
+            pull_request)
+              since=$(git merge-base "$BASE" "$TIP") || everything "no commit in common with main" ;;
+            push)
+              [ "$GITHUB_REF_TYPE" = branch ] || everything "a tag"
+              { [ -n "${BEFORE//0/}" ] && git merge-base --is-ancestor "$BEFORE" "$TIP"; } || everything "a new or rewritten branch"
+              since=""
+              for sha in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=$GITHUB_REF_NAME&event=push&status=success&per_page=50" --jq '.workflow_runs[].head_sha'); do
+                if git merge-base --is-ancestor "$sha" "$TIP" 2>/dev/null; then since=$sha; break; fi
+              done
+              [ -n "$since" ] || everything "no earlier commit of $GITHUB_REF_NAME passed" ;;
+            *) everything "$EVENT" ;;
+          esac
+          changed=$(git diff --name-only --no-renames "$since" "$TIP") || everything "git diff failed"
+          echo "Changed since $since:"
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            echo "  $f"
+            case "$f" in
+              # The Rust crate and index.ts are built by the projects that use them; nothing here reads them.
+              *.md|LICENSE|.gitignore|crowdin.yml|bun.lock|index.ts|src/*|Cargo.toml|Cargo.lock|.github/dependabot.yml) ;;
+              locales/*|scripts/*|package.json|package-lock.json) run[catalogs]=true ;;
+              *) everything "$f" ;;
+            esac
+          done <<< "$changed"
+          for p in "${!run[@]}"; do echo "$p=${run[$p]}"; done | tee -a "$GITHUB_OUTPUT"
+
   catalogs:
+    needs: changes
+    if: needs.changes.outputs.catalogs == 'true'
     # 2vCPU on purpose: this job is one script/download, never four cores' worth of work.
     # Compile jobs stay at 4 — halving cores on parallel work doubles the time for the same
     # bill, so it would buy latency and nothing else.
