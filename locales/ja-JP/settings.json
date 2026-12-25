@@ -273,6 +273,9 @@
 			"allHidden": "",
 			"help": "",
 			"title": "",
+			"visualizer": "",
+			"visualizerHint": "",
+			"visualizerOff": "オフ",
 			"widerScreens": ""
 		},
 		"reset": "",
