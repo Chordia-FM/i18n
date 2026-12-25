@@ -8,6 +8,11 @@
 	"downloads": {
 		"serverNote": "Music libraries themselves are added and organised on your Chordia library server, not here. Saving downloads to a custom folder (with your own path + organisation layout) is coming to the desktop app."
 	},
+	"layout": {
+		"playerBar": {
+			"visualizer": "Visualiser behind the controls"
+		}
+	},
 	"playback": {
 		"normalize": {
 			"label": "Normalise volume"
