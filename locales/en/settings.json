@@ -273,6 +273,9 @@
 			"allHidden": "No controls shown",
 			"help": "Choose which controls sit at the right of the player bar, and in what order.",
 			"title": "Now playing bar",
+			"visualizer": "Visualizer behind the controls",
+			"visualizerHint": "Moves with the music, behind the song and the buttons. It draws the whole time music plays, which uses a little more battery.",
+			"visualizerOff": "Off",
 			"widerScreens": "These controls appear in the player bar on wider screens."
 		},
 		"reset": "Reset to default",
