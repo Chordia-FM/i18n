@@ -165,7 +165,7 @@
 		"style": {
 			"bars": "Spektrumbalken",
 			"mirror": "Spiegelwelle",
-			"particles": "Partikelwolke",
+			"particles": "",
 			"radial": "Radiales Spektrum",
 			"scope": "Oszilloskop",
 			"spectrogram": "Spektrogramm"
