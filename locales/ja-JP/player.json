@@ -165,7 +165,7 @@
 		"style": {
 			"bars": "スペクトラムバー",
 			"mirror": "ミラーウェーブ",
-			"particles": "パーティクルブルーム",
+			"particles": "",
 			"radial": "ラジアルスペクトラム",
 			"scope": "オシロスコープ",
 			"spectrogram": "スペクトログラム"
