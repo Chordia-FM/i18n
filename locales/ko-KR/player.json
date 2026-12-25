@@ -165,7 +165,7 @@
 		"style": {
 			"bars": "스펙트럼 바",
 			"mirror": "미러 웨이브",
-			"particles": "파티클 블룸",
+			"particles": "",
 			"radial": "방사형 스펙트럼",
 			"scope": "오실로스코프",
 			"spectrogram": "스펙트로그램"
