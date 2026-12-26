@@ -123,7 +123,8 @@
 		"playingAt": "Playing at",
 		"reduced": {
 			"adaptive": "Reduced from {selected}. The connection can't keep up right now",
-			"network": "Limited from {selected} by this connection"
+			"network": "Limited from {selected} by this connection",
+			"nextSong": "{selected} starts with the next song"
 		},
 		"restore": "Switch back",
 		"source": "Source",
